@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>余卷 · 多色打印备料台</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#232331;--purple:#5945bb;--soft:#f0edff;--line:#e5e3ec;--muted:#696978;--surface:#fff;--orange:#974215}
+body{margin:0;background:#f5f5f8;color:var(--ink);font:14px/1.6 'Segoe UI','Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums}
+main,nav{max-width:1256px;margin:auto;padding-inline:34px}header{background:white;border-bottom:1px solid var(--line)}
+nav,.flex,.actions,.title,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav,.title,.line{justify-content:space-between}nav{min-height:72px;padding-block:12px}.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:750;letter-spacing:-.5px}
+.logo{display:grid;gap:3px;transform:skew(-21deg);margin:0 4px}.logo i{width:23px;height:6px;background:var(--purple);border-radius:3px}.logo i:first-child{opacity:.46}.logo i:nth-child(2){opacity:.72}
+.brand small{font-size:13px;font-weight:450;color:var(--muted);letter-spacing:.1px;border-left:1px solid var(--line);padding-left:12px}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid #dcdbe4;background:white;border-radius:8px;padding:8px 13px;line-height:1.45;font-weight:550}
+button:hover{border-color:#9685de;background:#f6f4ff}button.primary{background:var(--purple);border-color:var(--purple);color:white}
+button.primary:hover{background:#4533aa}button:disabled{opacity:.48;cursor:default}
+.link{padding:5px 6px;border-color:transparent;color:var(--purple);background:transparent}.delete{background:transparent;color:#7b7889;padding:2px 7px;border:0;font-size:18px}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #a79aec;outline-offset:1px}
+input,select{min-width:0;max-width:100%;border:1px solid #d9d9e2;border-radius:7px;padding:7px 9px;background:white}
+input[type=number]{appearance:textfield;text-align:right;width:96px}input::-webkit-inner-spin-button{appearance:none}
+input[type=color]{padding:0;width:23px;height:23px;cursor:pointer;border:0;overflow:hidden;vertical-align:middle;border-radius:50%}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:1px solid #0002;border-radius:50%}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3vw,33px);letter-spacing:-.8px}h2{font-size:18px;line-height:1.4}h3{font-size:15px}.title{margin:29px 0 22px}.title p,.sub,small{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:20px 22px;min-width:0}
+section+section{margin-top:17px}.controls{display:flex;gap:16px;align-items:end;flex-wrap:wrap}.controls label{display:grid;gap:6px;font-size:13px;color:var(--muted)}
+.controls input{font-size:15px;font-weight:600;color:var(--ink)}.controls label:first-child{flex:1;min-width:110px}
+.controls input[type=number]{width:88px}
+.tablewrap{overflow:auto;margin:10px -3px 6px}table{border-collapse:collapse;text-align:left;width:100%;white-space:nowrap}
+td,th{padding:7px 6px}th{font-size:12px;font-weight:500;color:var(--muted);background:#f7f7fa}th:first-child{border-radius:6px 0 0 6px}
+td{border-bottom:1px solid #efedf4}td input:not([type=color]){width:100%;min-width:66px;padding:5px 8px}td:first-child input[type=text]{min-width:93px}
+td select{width:100%;min-width:98px;padding:6px}.num{text-align:right}
+#stocks td:first-child{width:19%}#stocks td:nth-child(2){width:29%}
+#plates td:first-child{width:32%}.mat{display:flex;gap:5px;align-items:center}.mat input[type=text]{width:105px;padding:6px}
+.materials{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.mat{padding:5px 3px 5px 9px;border-radius:9px;background:#f4f3f8}
+.dot{display:inline-block;width:10px;height:10px;vertical-align:middle;border-radius:50%;margin:0 6px 2px 0;border:1px solid #0001}
+.hero{background:#28243d;border:0;color:#fff;padding:24px;overflow:hidden;position:relative}
+.hero .line{align-items:flex-start}.hero .kicker{font-size:13px;color:#d5d0eb}.big{font-size:56px;font-weight:650;letter-spacing:-2px;line-height:1.32}.big small{color:#ccc4f1;font-size:20px;letter-spacing:0;font-weight:450}
+.hero .intro{font-size:14px;color:#ede9ff;border-top:1px solid #ffffff29;margin-top:17px;padding-top:14px}
+.reels{display:flex;align-self:center;margin:9px 5px 0 13px;isolation:isolate}.reel{border:4px solid #e7e3f8;width:75px;aspect-ratio:1;border-radius:50%;margin-left:-18px;position:relative;background:repeating-radial-gradient(transparent 0 2px,#0002 2px 3px),var(--c);box-shadow:-4px 6px 9px #17102055}
+.reel:after{content:"";position:absolute;inset:31%;border:5px solid #e7e3f8;background:#28243d;border-radius:50%}
+.outrow{padding:13px 0;border-bottom:1px solid var(--line)}.outrow:last-child{border-bottom:0;padding-bottom:0}
+.track{border-radius:6px;background:#f0eff4;overflow:hidden;height:8px;margin:8px 0 5px}.track i{display:block;height:100%;border-radius:6px}
+.warn{color:var(--orange);background:#fff2e6;padding:11px 13px;border-radius:9px;margin:12px 0 0}
+.positive{color:#136658}.plans{margin-top:20px}.plans td{padding-block:12px}.plans th,.plans td{padding-inline:11px}
+#problem{color:#943514}#alert:not(:empty){padding:10px 14px;border-radius:9px;background:#eae5ff;margin:10px 0}
+#alert.error:not(:empty){background:#ffe9db;color:#873119}footer{padding:18px 0 42px}details{margin-top:10px}summary{cursor:pointer;color:var(--purple);font-weight:550}details p{margin-top:7px}
+[hidden]{display:none!important}.nobr{white-space:nowrap}.badge{display:inline-block;padding:3px 8px;background:var(--soft);color:var(--purple);font-size:12px;border-radius:7px}
+#switches button{font-size:13px}#switches .active{background:var(--soft);border-color:#d5cdf5;color:var(--purple)}
+@media(max-width:910px){.grid{grid-template-columns:1fr}nav,main{padding-inline:15px}.panel{padding:16px}.title{margin-top:18px}.actions{gap:5px}.actions button{font-size:13px;padding:7px 9px}.controls{gap:9px}.controls input[type=number]{width:74px}.brand small{font-size:12px}.reel{width:56px}.big{font-size:45px}}
+@media print{body{background:white;font-size:10pt}header,.title,.inputs,footer,button,.reels,#alert{display:none!important}.grid{display:block}.panel{padding:10px;border:0}.hero,.hero .intro,.hero .kicker,.big small{background:white;color:black}.big{font-size:26px}.plans tr{break-inside:avoid}.tablewrap{overflow:visible}td,th{white-space:normal}.plans td{padding:4px}.track{display:none}}
+.inputs,#output{min-width:0}.hero,.outrow,.plans h2{overflow-wrap:anywhere}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.controls label:first-child{flex-basis:100%}.mat input[type=text]{width:85px}.controls label:not(:first-child){flex:1}.controls input[type=number]{width:100%}.actions{gap:4px}}
+</style></head>
+<body><header><nav><div class="brand"><span class="logo"><i></i><i></i><i></i></span>余卷 <small>多色打印备料台</small></div>
+<div class="actions"><button id="new">新建</button><button id="sample">演示项目</button><button id="open">打开项目</button><button id="save">保存项目</button></div></nav></header>
+<main>
+<div class="title"><div><h1>手上的余料，能打几套？</h1><p>按整套配齐每盘用料，每盘每种料只用一卷。所有计算都在本机完成。</p></div>
+<button class="primary" id="load">＋ 导入切片 .3mf</button>
+<input type="file" id="project" hidden accept=".json"><input type="file" id="slices" multiple hidden accept=".3mf"></div>
+<div id="alert" role="status"></div>
+<div class="grid"><div class="inputs">
+<section class="panel"><div class="controls">
+<label>项目名称<input type="text" maxlength="54" id="name"></label><label>目标套数<input id="qty" type="number" min="1" max="30"></label><label>每卷预留 g<input id="reserve" type="number" min="0" step=".01"></label>
+</div><div class="materials" id="materials"></div><p class="sub" style="margin-top:9px">同一料组可互换使用。不同材质、颜色或独立进料槽请分组。</p></section>
+<section class="panel"><div class="line"><h2>现有料卷</h2><button class="link" id="addSpool">＋ 加料卷</button></div>
+<div class="tablewrap"><table id="stocks"></table></div><p class="sub">可用量 = 称重 − 空卷重 − 预留。已知净重时，空卷重填 0。</p></section>
+<section class="panel"><div class="line"><h2>一套需要的打印盘</h2><button class="link" id="addPlate">＋ 加一盘</button></div>
+<div class="tablewrap"><table id="plates"></table></div><p class="sub">每行代表完整的一盘。填切片软件显示的各色总克数，含冲刷、支撑和擦料塔。未使用的料填 0。</p></section>
+</div>
+<div id="output"><section id="hero" class="panel hero" aria-live="polite"></section>
+<section class="panel"><div class="line"><h2>目标用料</h2><span id="overall" class="sub"></span></div><div id="usage"></div><div id="shortage"></div></section>
+<section class="panel"><h2 id="leftTitle">打完后各卷余量</h2><div id="leftovers"></div></section></div></div>
+<section class="panel plans" id="plans"><div class="line"><div><h2 id="planTitle">逐盘备料单</h2><p class="sub" id="planNote"></p></div><div class="actions"><button id="print">打印清单</button><button class="primary" id="csv">导出 CSV</button></div></div>
+<div class="flex" id="switches" style="margin-top:14px"></div><div class="tablewrap"><table id="list"></table></div></section>
+<footer class="sub"><details><summary>切片导入、余量和计算范围</summary>
+<p>可读取 Bambu Studio 已切片 .gcode.3mf 中 Metadata/slice_info.config 的各盘用量。选中的所有文件合起来构成一套，成功导入后替换当前盘表和库存，请重新填写称重。纯模型 .3mf 需先切片。导入后请核对材料、盘数和切片预估。</p>
+<p>同一卷可以顺序打多盘。每盘同一料组的用量必须由单独一卷连续提供。不同料组独立分配，不模拟机器的自动续料。缺料时假定每个受限料组各增加一卷，计算该新卷所需的最少净料，含一份预留。它可能大于克数差额。</p>
+<p>支持 1–30 套、12 盘、8 个料组、24 卷。按 0.01 克计算，导入克数向上取整至 0.01 克。复杂组合若触发搜索上限，只显示已找到的可行方案并提示。结果以切片估算和输入重量为准。</p>
+<p>项目可保存为本地 JSON，重新打开后可继续修改。直接刷新网页会回到演示数据。</p></details></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const palette=['#ac97f4','#36b89b','#fa9550','#4779d9','#e26694','#9d753f','#e1bf31','#657387'];
+const makeMaterial=(label,color)=>({label,color});
+function demo(){
+ return {name:'荔园光影 · 桌灯套件（演示）',qty:3,reserve:5,
+ mats:[makeMaterial('雾紫 PLA',palette[0]),makeMaterial('松绿 PLA',palette[1]),makeMaterial('蜜橙 PLA',palette[2])],
+ spools:[{name:'A1',m:0,gross:325,tare:220},{name:'A2',m:0,gross:305,tare:200},{name:'B1',m:1,gross:324,tare:210},{name:'C1',m:2,gross:245,tare:200}],
+ plates:[{name:'灯筒',g:[60,0,6]},{name:'底座',g:[0,28,0]},{name:'徽标',g:[0,3,4]}]};
+}
+function fresh(){
+ return {name:'新项目',qty:1,reserve:5,mats:[makeMaterial('PLA',palette[0])],spools:[{name:'A1',m:0,gross:0,tare:0}],plates:[{name:'打印盘 1',g:[0]}]};
+}
+let state=demo(),preview=false,latest=null,dirty=false;
+function el(tag,content,cls){
+ const n=document.createElement(tag);if(cls)n.className=cls;
+ if(content!==undefined)n.textContent=content;return n;
+}
+function btn(label,fn,cls='link'){let b=el('button',label,cls);b.onclick=fn;return b;}
+function msg(s,err=false){$('alert').textContent=s;$('alert').className=err?'error':'';}
+function check(ok,message){if(!ok)throw new Error(message);}
+function validName(v){return typeof v==='string'&&!!v.trim()&&v.length<=90;}
+function units(n){return Math.round(n*100);}
+function fmt(n){return String(n/100);}
+function weight(n){return Number.isFinite(n)&&n>=0&&n<=100000&&Math.abs(n*100-units(n))<1e-6;}
+function validate(s){
+ check(validName(s.name),'请填写项目名。');
+ check(Number.isInteger(s.qty)&&s.qty>=1&&s.qty<=30,'套数请填 1 到 30 的整数。');
+ check(weight(s.reserve),'请检查每卷预留重量。');
+ check(Array.isArray(s.mats)&&s.mats.length&&s.mats.length<=8&&s.mats.every(m=>validName(m.label)&&/^#[\da-f]{6}$/i.test(m.color)),'请检查料组名称和颜色。');
+ check(Array.isArray(s.spools)&&s.spools.length<=24&&s.spools.every(r=>validName(r.name)&&Number.isInteger(r.m)&&s.mats[r.m]&&weight(r.gross)&&weight(r.tare)&&r.gross>=r.tare),'请检查料卷编号、称重和空卷重。重量最多两位小数，称重需包含空卷。');
+ check(Array.isArray(s.plates)&&s.plates.length&&s.plates.length<=12,'每套需要 1 到 12 盘。');
+ for(const p of s.plates){
+  check(validName(p.name)&&Array.isArray(p.g)&&p.g.length===s.mats.length&&p.g.every(weight),'请核对各盘名称与克数，每项最多两位小数。');
+  check(p.g.some(v=>v>0),'请填写「'+p.name+'」的切片用量。');
+ }
+ for(const names of [s.mats.map(m=>m.label),s.spools.map(r=>r.name),s.plates.map(p=>p.name)])
+  check(new Set(names.map(x=>x.trim())).size===names.length,'料组名称、料卷编号、打印盘名在各自列表内需唯一。');
+}
+function available(r,reserve){return Math.max(0,units(r.gross)-units(r.tare)-reserve);}
+function sum(a){return a.reduce((t,v)=>t+v,0);}
+// Pack whole plate requirements without splitting any one material feed across rolls.
+function pack(jobs,capacities,budget){
+ const caps=capacities.slice();
+ const suffix=Array(jobs.length+1).fill(0);
+ for(let i=jobs.length-1;i>=0;i--)suffix[i]=suffix[i+1]+jobs[i].g;
+ if(suffix[0]>sum(caps))return null;
+ const assignment=[],seen=new Set();
+ function search(i){
+  if(i===jobs.length)return true;
+  if(--budget.left<0)throw new RangeError('limit');
+  const size=jobs[i].g;
+  const order=caps.map((_,k)=>k).sort((a,b)=>caps[a]-caps[b]);
+  if(sum(caps.map(v=>Math.floor(v/jobs.at(-1).g)))<jobs.length-i)return false;
+  const key=i+'|'+order.map(k=>caps[k]).join(',');
+  if(seen.has(key))return false;
+  let prev=-1;
+  for(const k of order){
+   if(caps[k]<size||caps[k]===prev)continue;
+   prev=caps[k];caps[k]-=size;assignment[i]=k;
+   if(search(i+1))return true;
+   caps[k]+=size;
+  }
+  seen.add(key);return false;
+ }
+ return search(0)?assignment:null;
+}
+function solve(s){
+ validate(s);
+ const reserve=units(s.reserve),budget={left:55000};
+ const groups=s.mats.map((m,j)=>{
+  const rolls=s.spools.filter(r=>r.m===j).map(r=>({name:r.name,cap:available(r,reserve),net:units(r.gross)-units(r.tare)}));
+  const jobs=[];
+  for(let kit=1;kit<=s.qty;kit++)s.plates.forEach((p,i)=>{if(p.g[j]>0)jobs.push({kit,i,g:units(p.g[j])});});
+  jobs.sort((a,b)=>b.g-a.g);
+  return {m,j,rolls,jobs,cap:sum(rolls.map(r=>r.cap)),need:sum(jobs.map(t=>t.g))};
+ });
+ function test(n){
+  const runs=[];
+  for(const g of groups){
+   const jobs=g.jobs.filter(t=>t.kit<=n);
+   const assigned=pack(jobs,g.rolls.map(r=>r.cap),budget);
+   if(!assigned)return null;
+   runs.push({jobs,assigned,rolls:g.rolls});
+  }
+  return runs;
+ }
+ let low=0,high=s.qty,current=test(0),goal=[],limited=false;
+ try{
+  while(low<high){
+   const mid=Math.ceil((low+high)/2),match=test(mid);
+   if(match){low=mid;current=match;}else high=mid-1;
+  }
+  if(low===s.qty)goal=current;
+  else for(const g of groups){
+   const caps=g.rolls.map(r=>r.cap);
+   let l=Math.max(0,g.need-g.cap),h=g.need;
+   while(l<h){
+    const mid=Math.floor((l+h)/2);
+    if(pack(g.jobs,[...caps,mid],budget))h=mid;else l=mid+1;
+   }
+   const rolls=g.rolls.slice();
+   if(h){
+    let name='补卷 '+(g.j+1);while(rolls.some(r=>r.name===name))name+='*';
+    rolls.push({name,cap:h,net:h+reserve,extra:true});
+   }
+   goal.push({jobs:g.jobs,assigned:pack(g.jobs,rolls.map(r=>r.cap),budget),rolls,add:h?h+reserve:0});
+  }
+ }catch(e){if(!(e instanceof RangeError))throw e;limited=true;goal=[];}
+ return {groups,current,goal,count:low,limited};
+}
+
+function dot(m){const tag=el('i',undefined,'dot');tag.style.background=m.color;return tag;}
+function input(obj,key,type,label){
+ const x=el('input');x.type=type;x.value=obj[key];x.setAttribute('aria-label',label);
+ if(type==='number'){x.step='.01';x.min=0;}else x.maxLength=90;
+ x.oninput=()=>{obj[key]=type==='number'?x.valueAsNumber:x.value;changed();};
+ if(key==='label'||key==='color')x.onchange=()=>{
+  const index=state.mats.indexOf(obj);
+  for(const sel of $('stocks').querySelectorAll('select'))sel.options[index].text=obj.label;
+  const heading=$('plates').rows[0].cells[index+1];heading.replaceChildren(dot(obj),obj.label+' / g');
+ };
+ return x;
+}
+function row(table,values,head=false){
+ const r=el('tr');for(const v of values){const c=el(head?'th':'td');c.append(v);r.append(c);}table.append(r);
+}
+function changed(){dirty=true;preview=false;msg('');update();}
+function modify(fn){fn();dirty=true;preview=false;render();}
+function removeButton(label,fn){const b=btn('×',()=>modify(fn),'delete');b.title='删除'+label;b.setAttribute('aria-label',b.title);return b;}
+function renderTables(){
+ const box=$('materials');box.replaceChildren();
+ state.mats.forEach((m,j)=>{
+  const group=el('div',undefined,'mat');
+  const del=removeButton(m.label,()=>{
+    state.mats.splice(j,1);state.plates.forEach(p=>p.g.splice(j,1));
+    state.spools=state.spools.filter(r=>r.m!==j);state.spools.forEach(r=>{if(r.m>j)r.m--;});
+  });
+  del.disabled=state.mats.length===1;
+  const remove=del.onclick;del.onclick=()=>{if(confirm('同时删除这个料组的料卷和用量？'))remove();};
+  group.append(input(m,'color','color','标识颜色'),input(m,'label','text','料组名称'),del);box.append(group);
+ });
+ if(state.mats.length<8)box.append(btn('＋ 加料组',()=>modify(()=>{
+   state.mats.push(makeMaterial('料组 '+(state.mats.length+1),palette[state.mats.length]));
+   state.plates.forEach(p=>p.g.push(0));
+ })));
+ const t=$('stocks');t.replaceChildren();row(t,['编号','料组','称重 g','空卷 g','可用 g',''],true);
+ state.spools.forEach((r,i)=>{
+  const sel=el('select');sel.setAttribute('aria-label','料组 '+(i+1));
+  state.mats.forEach((m,j)=>sel.add(new Option(m.label,j)));sel.value=r.m;
+  sel.onchange=()=>{r.m=Number(sel.value);changed();};
+  const free=el('span');free.id='free'+i;
+  row(t,[input(r,'name','text','料卷编号'),sel,input(r,'gross','number','称重'),input(r,'tare','number','空卷重'),free,removeButton(r.name,()=>state.spools.splice(i,1))]);
+ });
+ $('addSpool').disabled=state.spools.length>=24;
+ const p=$('plates');p.replaceChildren();
+ row(p,['打印盘',...state.mats.map(m=>{const label=el('span');label.append(dot(m),m.label+' / g');return label;}),''],true);
+ state.plates.forEach((plate,i)=>{
+  const del=removeButton(plate.name,()=>state.plates.splice(i,1));del.disabled=state.plates.length===1;
+  row(p,[input(plate,'name','text','盘名'),...plate.g.map((_,j)=>input(plate.g,j,'number',plate.name+' '+state.mats[j].label)),del]);
+ });
+ $('addPlate').disabled=state.plates.length>=12;
+}
+function render(){
+ for(const k of ['name','qty','reserve'])$(k).value=state[k];
+ renderTables();msg('');update();
+}
+function update(){
+ state.spools.forEach((r,i)=>{$('free'+i).textContent=weight(r.gross)&&weight(r.tare)&&r.gross>=r.tare&&weight(state.reserve)?fmt(available(r,units(state.reserve))):'—';});
+ try{latest=solve(state);}catch(e){
+  latest=null;$('hero').replaceChildren(el('h2','等待完整数据'),el('p',e.message,'intro'));
+  $('usage').parentNode.hidden=true;$('leftovers').parentNode.hidden=true;$('plans').hidden=true;return;
+ }
+ $('usage').parentNode.hidden=false;$('leftovers').parentNode.hidden=false;$('plans').hidden=false;
+ const {count,groups,goal,limited}=latest;
+ const card=$('hero'),line=el('div',undefined,'line'),result=el('div'),reels=el('div',undefined,'reels');
+ const big=el('div',count,'big');big.append(el('small',' / '+state.qty+' 套'));
+ result.append(el('div',limited?'已找到可打套数':'现有余料可完成','kicker'),big);
+ groups.filter(g=>g.need).slice(0,3).forEach(g=>{const roll=el('div',undefined,'reel');roll.style.setProperty('--c',g.m.color);reels.append(roll);});
+ line.append(result,reels);
+ const adds=goal.map((run,i)=>run.add?groups[i].m.label+' '+fmt(run.add)+' g':'').filter(Boolean);
+ const hint=limited?'组合过多，搜索已停止。当前套数为可行下限，最少补料量待核。':adds.length?'要打齐 '+state.qty+' 套，另备净料卷 '+adds.join('、')+'。':'已配齐 '+state.qty*state.plates.length+' 盘。各卷均已扣除可用范围内的预留量。';
+ card.replaceChildren(line,el('div',hint,'intro'));
+ $('overall').textContent=state.qty+' 套共 '+fmt(sum(groups.map(g=>g.need)))+' g';
+ $('usage').replaceChildren();$('shortage').replaceChildren();
+ for(const g of groups){
+  if(!g.need)continue;
+  const wrap=el('div',undefined,'outrow'),top=el('div',undefined,'line'),lab=el('strong');
+  lab.append(dot(g.m),g.m.label);top.append(lab,el('span','需 '+fmt(g.need)+' g · 可用 '+fmt(g.cap)+' g'));
+  const track=el('div',undefined,'track'),bar=el('i');bar.style.background=g.m.color;bar.style.width=Math.min(100,100*g.cap/g.need)+'%';track.append(bar);
+  const extra=goal[g.j]?.add;const lack=g.need-g.cap;
+  let why='可整盘分配';
+  if(limited)why='已计算总量';
+  else if(extra)why=(lack>0?'合计差 '+fmt(lack)+' g':'总量足够，余料分散在多卷')+' · 另备一卷净重至少 '+fmt(extra)+' g';
+  wrap.append(top,track,el('div',why,extra?'sub':'sub positive'));$('usage').append(wrap);
+ }
+ if(adds.length){
+  const note=el('div',undefined,'warn');
+  note.append('补卷重量已含每卷 '+state.reserve+' g 预留。它必须能独立完成分给它的整盘用量。');
+  $('shortage').append(note);
+ }
+ showPlan();
+}
+function planRows(runs,n){
+ const rows=[];
+ for(let kit=1;kit<=n;kit++)for(const plate of state.plates)rows.push([kit,plate.name,...state.mats.map(()=>''),0]);
+ runs.forEach((run,j)=>run.jobs.forEach((job,k)=>{
+  const line=rows[(job.kit-1)*state.plates.length+job.i];
+  line[2+j]=run.rolls[run.assigned[k]].name+' · '+fmt(job.g)+' g';line[line.length-1]+=job.g;
+ }));
+ for(const line of rows)line[line.length-1]=fmt(line.at(-1));
+ return [['套次','打印盘',...state.mats.map(m=>m.label),'合计 g'],...rows];
+}
+function showPlan(){
+ const {count,goal,current}=latest;
+ if(!goal.length||count===state.qty)preview=false;
+ const n=preview?state.qty:count,runs=preview?goal:current;
+ $('leftTitle').textContent='完成 '+n+' 套后各卷余量';
+ const balance=el('table');row(balance,['卷号','料组','消耗 g','剩余净重 g'],true);
+ runs.forEach((run,j)=>{
+  const used=run.rolls.map(()=>0);run.jobs.forEach((t,k)=>used[run.assigned[k]]+=t.g);
+  run.rolls.forEach((r,i)=>row(balance,[r.name+(r.extra?'（补）':''),state.mats[j].label,fmt(used[i]),fmt(r.net-used[i])]));
+ });
+ $('leftovers').replaceChildren(balance);$('leftovers').className='tablewrap';
+ $('switches').replaceChildren();
+ if(count<state.qty&&goal.length){
+  for(const [label,on] of [['只用现有料卷',false],['预览补齐后方案',true]])
+   $('switches').append(btn(label,()=>{preview=on;showPlan();},preview===on?'active':''));
+ }
+ $('planTitle').textContent=state.name+' · 逐盘备料单';
+ $('planNote').textContent=n?(preview?'含计划补卷 · ':'现有料卷 · ')+n+' 套，共 '+n*state.plates.length+' 盘':'现有余料暂时凑不齐一整套。';
+ $('list').replaceChildren();
+ if(n)planRows(runs,n).forEach((r,i)=>row($('list'),r.map(v=>v===''?'—':String(v)),i===0));
+ $('csv').disabled=!n;$('print').disabled=!n;
+}
+function newID(stem,list){let i=1;while(list.some(x=>x.name===stem+i))i++;return stem+i;}
+$('addSpool').onclick=()=>modify(()=>{
+ let j=state.mats.findIndex((_,i)=>!state.spools.some(r=>r.m===i));
+ state.spools.push({name:newID('R',state.spools),m:Math.max(0,j),gross:0,tare:0});
+});
+$('addPlate').onclick=()=>modify(()=>state.plates.push({name:newID('打印盘 ',state.plates),g:state.mats.map(()=>0)}));
+for(const key of ['name','qty','reserve'])$(key).oninput=()=>{state[key]=key==='name'?$(key).value:$(key).valueAsNumber;changed();};
+function download(filename,content,type){
+ const url=URL.createObjectURL(new Blob([content],{type})),a=el('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+function csvCell(x){let v=String(x);if(/^\s*[=+\-@]/.test(v))v="'"+v;return '"'+v.replaceAll('"','""')+'"';}
+$('csv').onclick=()=>{
+ if(!latest)return;
+ const rows=planRows(preview?latest.goal:latest.current,preview?state.qty:latest.count);
+ const text=rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+ download('备料单-'+(preview?'含补卷':'现有料卷')+'.csv','\uFEFF'+text,'text/csv;charset=utf-8');
+};
+$('print').onclick=()=>window.print();
+$('save').onclick=()=>{
+ try{validate(state);download('余卷-'+state.name+'.json',JSON.stringify(state,null,2),'application/json');msg('已生成项目文件。');}
+ catch(e){msg(e.message,true);}
+};
+function replace(s){
+ if(dirty&&!confirm('将替换当前编辑内容，是否继续？'))return false;
+ state=s;dirty=false;preview=false;render();return true;
+}
+$('sample').onclick=()=>replace(demo());$('new').onclick=()=>replace(fresh());
+for(const [button,file] of [['open','project'],['load','slices']])$(button).onclick=()=>{$(file).value='';$(file).click();};
+$('project').onchange=async()=>{
+ const f=$('project').files[0];if(!f)return;
+ try{
+  check(f.size<500000,'项目文件过大。');const s=JSON.parse(await f.text());validate(s);replace(s);
+ }catch(e){msg('无法打开项目。'+e.message,true);}
+};
+
+// Read only the central directory and the small material summary. Model geometry stays on disk.
+async function sliceXML(file){
+ const read=async(at,n)=>{
+  check(at>=0&&n>=0&&at+n<=file.size,'压缩包不完整。');
+  return new DataView(await file.slice(at,at+n).arrayBuffer());
+ };
+ const u16=(v,p)=>v.getUint16(p,true),u32=(v,p)=>v.getUint32(p,true);
+ const tail=await read(Math.max(0,file.size-65557),Math.min(file.size,65557));
+ let end=tail.byteLength-22;
+ while(end>=0&&(u32(tail,end)!==0x06054b50||end+22+u16(tail,end+20)!==tail.byteLength))end--;
+ check(end>=0,'请选择标准 3MF 压缩包。');
+ const size=u32(tail,end+12),count=u16(tail,end+10);
+ check(size<8000000&&count<30000,'文件目录过大或使用 ZIP64。');
+ const dir=await read(u32(tail,end+16),size);
+ let found;
+ for(let i=0,p=0;i<count;i++){
+  check(u32(dir,p)===0x02014b50,'压缩目录损坏。');
+  const len=u16(dir,p+28);
+  const path=new TextDecoder().decode(new Uint8Array(dir.buffer,p+46,len));
+  if(path.toLowerCase()==='metadata/slice_info.config'){
+   check(!found,'切片包内有重复的用料摘要。');
+   found={offset:u32(dir,p+42),method:u16(dir,p+10),bytes:u32(dir,p+20),raw:u32(dir,p+24),crc:u32(dir,p+16)};
+  }
+  p+=46+len+u16(dir,p+30)+u16(dir,p+32);
+ }
+ check(found,'没有切片用量。请在 Bambu Studio 切片后导出盘切片文件。');
+ const {offset,method,bytes,raw,crc}=found;
+ check(bytes<2000000&&raw<2000000&&[0,8].includes(method),'摘要过大或压缩格式不兼容。');
+ const local=await read(offset,30);check(u32(local,0)===0x04034b50,'无效的切片摘要。');
+ let data=new Uint8Array((await read(offset+30+u16(local,26)+u16(local,28),bytes)).buffer);
+ if(method===8){
+  const reader=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+  const dst=new Uint8Array(raw);let pos=0;
+  for(;;){
+   const {done,value}=await reader.read();if(done)break;
+   if(pos+value.length>raw){await reader.cancel();throw Error('摘要大小异常。');}
+   dst.set(value,pos);pos+=value.length;
+  }
+  check(pos===raw,'用料摘要不完整。');data=dst;
+ }
+ let sum32=0xffffffff;
+ for(const byte of data){
+  sum32^=byte;
+  for(let i=0;i<8;i++)sum32=(sum32>>>1)^((sum32&1)?0xedb88320:0);
+ }
+ check(((~sum32)>>>0)===crc&&data.length===raw,'摘要校验失败。');
+ const xml=new TextDecoder('utf-8',{fatal:true}).decode(data);
+ check(!/<!DOCTYPE/i.test(xml),'切片摘要包含不支持的声明。');
+ const doc=new DOMParser().parseFromString(xml,'application/xml');
+ check(!doc.querySelector('parsererror'),'切片摘要格式有误。');return doc;
+}
+async function importFiles(files){
+ const mats=[],plates=[],keys=[];
+ check(files.length<=12,'一次最多选择 12 个文件。');
+ for(const file of files){
+  const doc=await sliceXML(file);
+  const nodes=doc.querySelectorAll('plate');
+  check(nodes.length,file.name+' 中没有已切片的打印盘。');
+  for(const [i,node] of [...nodes].entries()){
+   const g=[],used=new Set();
+   for(const filament of node.querySelectorAll('filament')){
+    const str=filament.getAttribute('used_g')?.trim();
+    check(str&&/^\d+(\.\d+)?$/.test(str),'某种耗材缺少有效克数。');
+    const value=Math.ceil(Number(str)*100-1e-8)/100;if(value<=0)continue;
+    const kind=filament.getAttribute('type')?.trim();
+    const rawColor=filament.getAttribute('color')?.toUpperCase();
+    check(kind&&/^#[0-9A-F]{6}([0-9A-F]{2})?$/.test(rawColor),'缺少材料或颜色信息，请手动填写。');
+    const key=kind+' '+rawColor;
+    check(!used.has(key),'同一盘有多个同色同材质的进料槽，请手动分组。');used.add(key);
+    let j=keys.indexOf(key);
+    if(j<0){j=keys.length;keys.push(key);mats.push(makeMaterial(key,rawColor.slice(0,7)));}
+    g[j]=value;
+   }
+   check(used.size,'存在无有效材料用量的盘，请检查切片。');
+   const stem=file.name.replace(/(\.gcode)?\.3mf$/i,'').slice(0,45);
+   plates.push({name:(plates.length+1)+' · '+stem+(nodes.length>1?' / '+(i+1):''),g});
+  }
+ }
+ check(mats.length<=8&&plates.length<=12,'当前版本支持最多 8 个料组、12 盘。');
+ for(const p of plates)p.g=mats.map((_,i)=>p.g[i]||0);
+ const spools=mats.map((_,i)=>({name:'R'+(i+1),m:i,gross:0,tare:0}));
+ const project={name:files[0].name.replace(/(\.gcode)?\.3mf$/i,'').slice(0,50)||'导入项目',qty:1,reserve:5,mats,plates,spools};
+ validate(project);return project;
+}
+$('slices').onchange=async()=>{
+ const files=Array.from($('slices').files);if(!files.length)return;
+ $('load').disabled=true;
+ try{
+  const s=await importFiles(files);
+  if(replace(s)){
+   dirty=true;msg('已读取 '+s.plates.length+' 盘、'+s.mats.length+' 种料。请核对用量，填写料卷称重并设置目标套数。');
+  }
+ }catch(e){msg('导入未完成。'+e.message,true);}
+ finally{$('load').disabled=false;}
+};
+render();
+</script></body></html>
