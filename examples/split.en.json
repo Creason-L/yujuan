@@ -1,0 +1,33 @@
+{
+  "name": "Split spools",
+  "qty": 1,
+  "reserve": 5,
+  "mats": [
+    {
+      "label": "PLA",
+      "color": "#5945bb"
+    }
+  ],
+  "spools": [
+    {
+      "name": "A",
+      "m": 0,
+      "gross": 45,
+      "tare": 0
+    },
+    {
+      "name": "B",
+      "m": 0,
+      "gross": 45,
+      "tare": 0
+    }
+  ],
+  "plates": [
+    {
+      "name": "Shade",
+      "g": [
+        60
+      ]
+    }
+  ]
+}

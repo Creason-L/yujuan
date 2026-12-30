@@ -9,8 +9,9 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 FILES = (
-    "README.md", "index.html", "verify.cjs", "release.py", ".gitattributes",
-    "docs/preview.png", "docs/verification.md", "examples/split.json",
+    "README.md", "README.en.md", "index.html", "verify.cjs", "release.py", ".gitattributes",
+    "docs/preview.png", "docs/verification.md", "docs/verification.en.md",
+    "examples/split.json", "examples/split.en.json",
     "examples/stored.gcode.3mf", "examples/deflate.gcode.3mf",
 )
 

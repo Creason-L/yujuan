@@ -39,15 +39,38 @@ const $ = id => {
   assert.ok(ids.has(id),'Missing element '+id)
   return ids.get(id)
 }
-const document = {getElementById:$,createElement:tag=>new Element(tag)}
-const downloads = []
-// Node has no XML DOM. Stop at the decoded XML boundary and compare the exact text.
-class XmlCapture {
-  parseFromString(xml) { return {xml,querySelector:()=>null} }
+const captions = []
+for(const [,tag,attrs,en,zh] of html.matchAll(/<(\w+)([^>]*?) data-en="([^"]+)">([^<]*)<\x2f\1>/g)){
+  const id = attrs.match(/id="([^"]+)"/)?.[1]
+  const node = id ? $(id) : new Element(tag)
+  node.dataset = {en}
+  node.original = zh
+  node.textContent = zh
+  captions.push(node)
 }
-const start = new Function('DOMParser','document','Option','confirm','capture',scripts[0][1]+
-  '\ndownload = capture; return {demo,solve,planRows,csvCell,sliceXML,get current(){return latest}}')
-const app = start(XmlCapture,document,class Option {},()=>true,(name,body)=>downloads.push({name,body}))
+assert.ok(captions.length>=20)
+const document = {getElementById:$,createElement:tag=>new Element(tag),documentElement:{},
+  querySelectorAll:selector=>{assert.equal(selector,'[data-en]');return captions}}
+const memory = new Map()
+const storage = {getItem:key=>memory.get(key),setItem:(key,value)=>memory.set(key,value)}
+const downloads = []
+// Node has no XML DOM. This adapter only supports the two simple test fixtures.
+// Check their exact XML separately and leave general XML parsing to browser tests.
+class XmlCapture {
+  parseFromString(xml) {
+    const plates = [...xml.matchAll(/<plate>(.*?)<\/plate>/gs)].map(([,body])=>{
+      const filaments = [...body.matchAll(/<filament (.*?)\/>/gs)].map(([,attrs])=>{
+        const fields = Object.fromEntries([...attrs.matchAll(/(\w+)="([^"]*)"/g)].map(m=>m.slice(1)))
+        return {getAttribute:key=>fields[key]}
+      })
+      return {querySelectorAll:tag=>tag==='filament'?filaments:[]}
+    })
+    return {xml,querySelector:()=>null,querySelectorAll:tag=>tag==='plate'?plates:[]}
+  }
+}
+const start = new Function('localStorage','DOMParser','document','Option','confirm','capture',scripts[0][1]+
+  '\ndownload = capture; return {demo,solve,planRows,csvCell,sliceXML,get current(){return latest},get state(){return state},get dirty(){return dirty}}')
+const app = start(storage,XmlCapture,document,class Option {},()=>true,(name,body)=>downloads.push({name,body}))
 const {demo,solve,csvCell} = app
 
 function check(s,n,g) {
@@ -94,6 +117,119 @@ function exhaustive() {
   }
   assert.equal(cases,6075)
   console.log('PASS',cases,'exhaustive comparisons and roll capacity checks')
+}
+
+async function bilingual() {
+  $('sample').click()
+  assert.equal(document.documentElement.lang,'zh-CN')
+  assert.equal($('open').textContent,'打开项目')
+  $('switches').children[1].click()
+  $('langEn').click()
+  assert.equal(document.documentElement.lang,'en')
+  assert.equal($('langEn')['aria-pressed'],'true')
+  assert.equal($('langZh')['aria-pressed'],'false')
+  assert.equal($('open').textContent,'Open project')
+  assert.equal($('print').textContent,'Print plan')
+  assert.equal(memory.get('yujuan.language'),'en')
+  for (const id of ['hero','usage','shortage','planNote','planTitle','list','stocks','leftovers','materials','plates','switches'])
+    assert.doesNotMatch($(id).textContent,/[\u3400-\u9fff]/,id)
+  assert.match($('hero').textContent,/2 \/ 3 sets/)
+  assert.match($('hero').textContent,/65 g of Lilac PLA/)
+  assert.equal($('list').children.length,10)
+  assert.equal(app.dirty,false)
+  $('csv').click()
+  const csv=downloads.pop()
+  assert.equal(csv.name,'yujuan-with-extra-spools.csv')
+  assert.match(csv.body,/^\uFEFF"Set","Plate","Lilac PLA","Pine PLA","Orange PLA","Total \(g\)"/)
+  assert.match(csv.body,/Extra spool 1/)
+  assert.doesNotMatch(csv.body,/[\u3400-\u9fff]/)
+  $('langZh').click()
+  assert.equal($('list').children.length,10)
+  assert.match($('planNote').textContent,/含计划补卷/)
+  assert.equal($('open').textContent,'打开项目')
+  const edit = (node,value)=>{node.value=value;node.oninput()}
+  edit($('name'),'My 灯')
+  edit($('materials').children[0].children[1],'雾紫 PLA')
+  edit($('plates').children[1].children[0].children[0],'Panel 侧面')
+  edit($('stocks').children[1].children[2].children[0],'345')
+  $('langEn').click()
+  assert.equal(app.dirty,true)
+  assert.equal(app.current.count,3)
+  assert.equal(app.state.name,'My 灯')
+  assert.equal(app.state.spools[0].gross,345)
+  assert.equal(app.state.mats[0].label,'雾紫 PLA')
+  assert.equal(app.state.plates[0].name,'Panel 侧面')
+  assert.equal(app.state.plates[1].name,'Base')
+  $('save').click()
+  const saved=downloads.pop()
+  assert.equal(saved.name,'yujuan-My 灯.json')
+  assert.deepEqual(JSON.parse(saved.body),app.state)
+  $('langZh').click()
+  $('project').files=[new File([saved.body],'saved.json')]
+  await $('project').onchange()
+  assert.deepEqual(app.state,JSON.parse(saved.body))
+  $('langEn').click()
+  assert.deepEqual(app.state,JSON.parse(saved.body))
+  $('new').click()
+  assert.match($('hero').textContent,/Enter filament usage for “Plate 1”/)
+  $('addPlate').click()
+  assert.equal(app.state.plates[1].name,'Plate 2')
+  $('langZh').click()
+  assert.equal(app.state.plates[1].name,'打印盘 2')
+  $('langEn').click()
+  edit($('qty'),'31')
+  assert.match($('hero').textContent,/from 1 to 30/)
+  $('project').files=[new File(['not json'],'x.json')]
+  await $('project').onchange()
+  assert.match($('alert').textContent,/valid JSON project/)
+  await assert.rejects(app.sliceXML(new Blob(['bad'])),/standard 3MF/)
+  $('project').files=[new File([read('examples/split.en.json')],'split.en.json')]
+  await $('project').onchange()
+  assert.equal(app.current.count,0)
+  assert.equal($('hero').children[0].children[0].children[1].textContent,'0 / 1 set')
+  assert.equal(app.state.plates[0].name,'Shade')
+  edit($('stocks').children[1].children[2].children[0],'65')
+  assert.match($('hero').textContent,/Ready to print 1 plate\./)
+  assert.match($('planNote').textContent,/1 set, 1 plate$/)
+  $('langZh').click()
+  assert.equal(app.state.plates[0].name,'Shade')
+  assert.equal(app.current.count,1)
+  $('langEn').click()
+  $('slices').files=['stored','deflate'].map(method=>{
+    const file=method+'.gcode.3mf'
+    return new File([readFileSync(join(__dirname,'examples',file))],file)
+  })
+  await $('slices').onchange()
+  assert.match($('alert').textContent,/Imported 2 plates and 2 materials/)
+  assert.deepEqual(app.state.plates.map(p=>p.g),[[15.01,2.2],[15.01,2.2]])
+  assert.deepEqual(app.current.goal.map(g=>g.add),[3502,940])
+  const imported=JSON.stringify(app.state)
+  $('slices').files=[new File(['invalid'],'bad.3mf')]
+  await $('slices').onchange()
+  assert.match($('alert').textContent,/Import failed. Choose a standard 3MF archive/)
+  assert.equal(JSON.stringify(app.state),imported)
+  $('langZh').click()
+  assert.equal(JSON.stringify(app.state),imported)
+  await $('slices').onchange()
+  assert.match($('alert').textContent,/导入未完成。请选择标准 3MF 压缩包/)
+  console.log('PASS bilingual UI, preview, CSV, JSON, slice import, validation and preserved edits')
+}
+
+function storageChecks(){
+  memory.set('yujuan.language','en')
+  start(storage,XmlCapture,document,class Option {},()=>true,()=>{})
+  assert.equal(document.documentElement.lang,'en')
+  assert.match($('hero').textContent,/Lilac PLA/)
+  // Recreate the initial Chinese HTML captions, as a new page would.
+  for (const node of captions) node.textContent=node.original
+  const denied=()=>{throw Error('Storage disabled')}
+  start({getItem:denied,setItem:denied},XmlCapture,document,class Option {},()=>true,()=>{})
+  assert.equal(document.documentElement.lang,'zh-CN')
+  $('langEn').click()
+  assert.match($('hero').textContent,/Lilac PLA/)
+  $('langZh').click()
+  assert.equal($('open').textContent,'打开项目')
+  console.log('PASS language preference reload and storage-disabled fallback')
 }
 
 async function main() {
@@ -145,6 +281,8 @@ async function main() {
   }
   await assert.rejects(app.sliceXML(new Blob(['broken'])),/标准 3MF/)
   console.log('PASS stored and Deflate summary extraction, CRC and invalid ZIP rejection')
+  await bilingual()
   exhaustive()
+  storageChecks()
 }
 main().catch(err=>{console.error(err); process.exitCode=1})
